@@ -54,9 +54,9 @@ def check_links(doc, current, root, output)
     next unless url.host == root.host
 
     path = Addressable::URI.unencode(url.path)
-    relative = path.delete_prefix(root.path)
-    relative += "index.html" if relative.end_with?("/") || relative.empty?
-    unless path.start_with?(root.path) && output.key?(relative)
+    relative = path == root.path.chomp("/") ? "" : path.delete_prefix(root.path)
+    relative = relative.empty? ? "index.html" : "#{relative.chomp('/')}/index.html" unless output.key?(relative)
+    unless (path.start_with?(root.path) || path == root.path.chomp("/")) && output.key?(relative)
       abort "#{current.path}: broken internal link #{href}"
     end
     next if url.fragment.to_s.empty? || !relative.end_with?(".html")

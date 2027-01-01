@@ -57,9 +57,11 @@ class VerifyTest < Minitest::Test
       File.write(index, '<h1 id="top">Home</h1>')
       check = lambda do |href|
         doc = Nokogiri::HTML(%(<a href="#{href}">Link</a>))
-        check_links(doc, root.join("a/"), root, "index.html" => index)
+        check_links(doc, root.join("a/"), root, "index.html" => index, "other/index.html" => index)
       end
       check.call("../?q=test#top")
+      check.call("/guides/other#top")
+      check.call("/guides")
       check.call("https://external.example/test")
       assert_rejected("broken internal link") { check.call("/guides/missing/") }
       assert_rejected("broken internal link") { check.call("/missing-baseurl/") }
