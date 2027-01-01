@@ -69,9 +69,13 @@ def check_links(doc, current, root, output)
   end
 end
 
+def guide_files
+  Dir["**/*"].grep(/\.(?:md|markdown|mkd|mkdn|mkdown)$/i).reject { |path| path.match?(%r{(?:\A|/)_}) }
+end
+
 def verify(destination)
   abort "Missing index.md" unless File.file?("index.md")
-  routes = check_metadata(Dir["*.md"])
+  routes = check_metadata(guide_files)
   site = Jekyll::Site.new(Jekyll.configuration("destination" => destination, "strict_front_matter" => true))
   site.process
 

@@ -26,6 +26,16 @@ class VerifyTest < Minitest::Test
     assert_rejected("date") { check.call(GUIDE.sub("November 25, 2026", "")) }
   end
 
+  def test_nested_guide_requires_front_matter
+    Dir.mktmpdir do |dir|
+      Dir.chdir(dir) do
+        Dir.mkdir("guides")
+        File.write("guides/new.md", "No metadata")
+        assert_rejected("guides/new.md: missing front matter") { check_metadata(guide_files) }
+      end
+    end
+  end
+
   def test_metadata_and_duplicate_urls
     Dir.mktmpdir do |dir|
       a, b = %w[a.md b.md].map { |name| File.join(dir, name) }
