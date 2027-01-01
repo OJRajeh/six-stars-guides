@@ -19,6 +19,7 @@ class VerifyTest < Minitest::Test
   def test_citations_disclosures_and_dates
     check = ->(html) { check_content("guide.md", Nokogiri::HTML(html), "example.io") }
     check.call(GUIDE)
+    check.call(GUIDE.sub("<main>", "<main><p>Six Stars is unofficial.</p>"))
     assert_rejected("external citation") { check.call(GUIDE.sub("example.org", "apps.apple.com")) }
     assert_rejected("source note") { check.call(GUIDE.sub("Source:", "")) }
     assert_rejected("disclosure") { check.call(GUIDE.sub("unofficial", "official")) }

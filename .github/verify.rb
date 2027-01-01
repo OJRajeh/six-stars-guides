@@ -27,8 +27,11 @@ end
 
 def check_content(file, doc, host)
   paragraphs = doc.css("main p").map { |p| p.text.strip }
-  disclosure = paragraphs.find { |p| p.include?("Six Stars") && p.match?(/\bunofficial\b/i) }
-  unless disclosure&.match?(/not affiliated with Rockstar Games or Take-Two/i)
+  disclosure = paragraphs.any? do |p|
+    p.include?("Six Stars") && p.match?(/\bunofficial\b/i) &&
+      p.match?(/not affiliated with Rockstar Games or Take-Two/i)
+  end
+  unless disclosure
     abort "#{file}: missing unofficial status or non-affiliation disclosure"
   end
   return if file == "index.md"
